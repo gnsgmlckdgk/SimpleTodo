@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TODO</title>
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --text: #333;
+      --card: #fff;
+      --shadow: rgba(0, 0, 0, .1);
+      --heading: #2c3e50;
+      --border: #ccc;
+      --th-bg: #34495e;
+      --td-border: #eee;
+      --hover: #f9f9f9;
+      --done-bg: #f0f0f0;
+      --done-hover: #e8e8e8;
+      --done-text: #999;
+      --muted: #666;
+      --empty: #999;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1a1a1a;
+      --text: #e0e0e0;
+      --card: #252525;
+      --shadow: rgba(0, 0, 0, .3);
+      --heading: #d0d0d0;
+      --border: #404040;
+      --th-bg: #333333;
+      --td-border: #353535;
+      --hover: #2e2e2e;
+      --done-bg: #1e1e1e;
+      --done-hover: #282828;
+      --done-text: #666;
+      --muted: #999;
+      --empty: #666;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: background .2s, color .2s, border-color .2s, box-shadow .2s;
+    }
+
+    body {
+      font-family: 'D2Coding', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.5em;
+      color: var(--heading);
+    }
+
+    .bar {
+      background: var(--card);
+      padding: 10px 16px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px var(--shadow);
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .theme-btn {
+      margin-left: auto;
+      padding: 6px 14px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .bar button {
+      padding: 6px 14px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .bar select {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .bar label {
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bar button:hover {
+      background: #2980b9;
+    }
+
+    .bar button.sec {
+      background: #7f8c8d;
+    }
+
+    .bar button.sec:hover {
+      background: #6c7a7b;
+    }
+
+    .input-area {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px var(--shadow);
+      margin-top: 32px;
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .input-row input[type=date] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .input-area textarea {
+      width: 100%;
+      height: 120px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      resize: vertical;
+      font-family: inherit;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .input-area button {
+      padding: 6px 16px;
+      background: #27ae60;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      float: right;
+      margin-top: 8px;
+    }
+
+    .input-area button:hover {
+      background: #219a52;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    th {
+      background: var(--th-bg);
+      color: #fff;
+      padding: 12px 10px;
+      text-align: center;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--td-border);
+      font-weight: 600;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: var(--hover);
+    }
+
+    tr.row-done td {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    tr.row-done:hover td {
+      background: var(--done-hover);
+    }
+
+    td.center {
+      text-align: center;
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      color: var(--done-text);
+    }
+
+    .chk {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .act {
+      display: inline-flex;
+      gap: 4px;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .hide-btn,
+    .edit-btn,
+    .del-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #fff;
+      vertical-align: middle;
+    }
+
+    .edit-btn {
+      background: #f39c12;
+    }
+
+    .edit-btn:hover {
+      background: #d68910;
+    }
+
+    .hide-btn {
+      background: #8e44ad;
+    }
+
+    .hide-btn:hover {
+      background: #732d91;
+    }
+
+    .del-btn {
+      background: #e74c3c;
+    }
+
+    .del-btn:hover {
+      background: #c0392b;
+    }
+
+    .row-hidden td {
+      opacity: 0.5;
+    }
+
+    .section-title {
+      font-size: 1.1em;
+      color: var(--heading);
+      margin-top: 24px;
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .row-memo td:first-child {
+      border-left: 3px solid #3498db;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: var(--empty);
+    }
+
+    .count {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>TODO</h1>
+
+  <div class="bar">
+    <button onclick="exportData()">파일 저장</button>
+    <button class="sec" onclick="document.getElementById('imp').click()">파일 불러오기</button>
+    <input type="file" id="imp" accept=".dat" style="display:none" onchange="importData(event)">
+    <select id="filterMonth">
+      <option value="">전체</option>
+    </select>
+    <button onclick="setThisMonth()">이번달</button>
+    <label><input type="checkbox" id="hideDone" onchange="render()"> 완료 숨기기</label>
+    <label><input type="checkbox" id="showHidden" onchange="render()"> 메모 숨김 보기</label>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+
+  <div class="count" id="cnt"></div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px">#</th>
+        <th style="width:95px">작성 날짜</th>
+        <th>할일</th>
+        <th style="width:45px">완료</th>
+        <th style="width:75px">관리</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+
+  <h2 class="section-title" id="memoTitle" style="display:none">메모</h2>
+  <div class="count" id="memoCnt"></div>
+  <table id="memoTable" style="display:none">
+    <thead>
+      <tr>
+        <th style="width:40px">#</th>
+        <th style="width:95px">작성 날짜</th>
+        <th>메모</th>
+        <th style="width:45px">숨김</th>
+        <th style="width:75px">관리</th>
+      </tr>
+    </thead>
+    <tbody id="memoTb"></tbody>
+  </table>
+
+  <div class="input-area">
+    <div class="input-row">
+      <select id="mType" style="padding:6px 10px; border:1px solid var(--border); border-radius:6px; font-size:14px; background:var(--card); color:var(--text)">
+        <option value="todo">할일</option>
+        <option value="memo">메모</option>
+      </select>
+      <input type="date" id="mDate">
+    </div>
+    <textarea id="mText" placeholder="내용 입력... (Ctrl+Enter로 추가)"></textarea>
+    <button onclick="submitMemo()" id="mBtn">추가</button>
+    <button onclick="cancelEdit()" id="mCancel"
+      style="float:right; margin-top:8px; margin-right:8px; background:#7f8c8d; display:none">취소</button>
+    <div style="clear:both"></div>
+  </div>
+
+  <script>
+    // --- 로컬 날짜 ---
+    function localDate() {
+      var now = new Date();
+      var y = now.getFullYear();
+      var m = ('0' + (now.getMonth() + 1)).slice(-2);
+      var d = ('0' + now.getDate()).slice(-2);
+      return y + '-' + m + '-' + d;
+    }
+
+    // --- 테마 ---
+    function applyTheme(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+      document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+      localStorage.setItem('todoDark', dark ? '1' : '0');
+    }
+    function toggleTheme() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      applyTheme(!isDark);
+    }
+    applyTheme(localStorage.getItem('todoDark') === '1');
+
+    var KEY = 'todoData';
+    var memos = JSON.parse(localStorage.getItem(KEY) || '[]');
+    var seq = memos.length ? Math.max.apply(null, memos.map(function (m) { return m.id })) + 1 : 1;
+    var editId = null;
+
+    document.getElementById('mDate').value = localDate();
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(memos));
+    }
+
+    // --- 파일 저장/불러오기 ---
+    function toText() {
+      var lines = ['#순번\t날짜\t완료\t구분\t숨김\t내용'];
+      memos.forEach(function (m) {
+        lines.push(m.id + '\t' + m.date + '\t' + (m.done ? 'Y' : 'N') + '\t' + (m.type || 'todo') + '\t' + (m.hidden ? 'H' : '-') + '\t' + m.text.replace(/\n/g, '\\n'));
+      });
+      return lines.join('\n');
+    }
+
+    function exportData() {
+      var b = new Blob([toText()], { type: 'text/plain' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      var now = new Date();
+      var hms = ('0' + now.getHours()).slice(-2) + ('0' + now.getMinutes()).slice(-2) + ('0' + now.getSeconds()).slice(-2);
+      a.download = 'todo_' + localDate() + '_' + hms + '.dat';
+      a.click();
+    }
+
+    function importData(e) {
+      var f = e.target.files[0];
+      if (!f) return;
+
+      var r = new FileReader();
+      r.onload = function () {
+        var lines = r.result.split('\n').filter(function (l) {
+          return l && l.charAt(0) !== '#';
+        });
+        var d = [];
+
+        for (var i = 0; i < lines.length; i++) {
+          var p = lines[i].split('\t');
+          if (p.length < 4) continue;
+          var hasType = p.length >= 5 && (p[3] === 'todo' || p[3] === 'memo');
+          var hasHidden = hasType && p.length >= 6 && (p[4] === 'H' || p[4] === '-');
+          d.push({
+            id: parseInt(p[0]) || 0,
+            date: p[1],
+            done: p[2] === 'Y',
+            type: hasType ? p[3] : 'todo',
+            hidden: hasHidden ? p[4] === 'H' : false,
+            text: (hasHidden ? p.slice(5) : hasType ? p.slice(4) : p.slice(3)).join('\t').replace(/\\n/g, '\n')
+          });
+        }
+
+        if (!d.length) {
+          alert('불러올 데이터가 없습니다.');
+          return;
+        }
+
+        memos = d;
+        seq = Math.max.apply(null, memos.map(function (m) { return m.id })) + 1;
+        save();
+        render();
+        alert('불러오기 완료 (' + d.length + '건)');
+      };
+
+      r.readAsText(f);
+      e.target.value = '';
+    }
+
+    // --- 메모 CRUD ---
+    function submitMemo() {
+      if (editId !== null) {
+        saveEdit();
+      } else {
+        addMemo();
+      }
+    }
+
+    function addMemo() {
+      var d = document.getElementById('mDate').value;
+      var t = document.getElementById('mText').value.trim();
+      var tp = document.getElementById('mType').value;
+      if (!t) return;
+
+      memos.push({ id: seq++, date: d, text: t, done: false, type: tp });
+      save();
+      document.getElementById('mText').value = '';
+      render();
+    }
+
+    function startEdit(id) {
+      var m = memos.find(function (x) { return x.id === id });
+      if (!m) return;
+
+      editId = id;
+      document.getElementById('mType').value = m.type || 'todo';
+      document.getElementById('mDate').value = m.date;
+      document.getElementById('mText').value = m.text;
+      document.getElementById('mBtn').textContent = '수정';
+      document.getElementById('mCancel').style.display = 'inline-block';
+      document.getElementById('mText').focus();
+    }
+
+    function saveEdit() {
+      var m = memos.find(function (x) { return x.id === editId });
+      if (!m) return;
+
+      var d = document.getElementById('mDate').value;
+      var t = document.getElementById('mText').value.trim();
+      if (!t) return;
+
+      m.date = d;
+      m.text = t;
+      m.type = document.getElementById('mType').value;
+      save();
+      cancelEdit();
+      render();
+    }
+
+    function cancelEdit() {
+      editId = null;
+      document.getElementById('mType').value = 'todo';
+      document.getElementById('mDate').value = localDate();
+      document.getElementById('mText').value = '';
+      document.getElementById('mBtn').textContent = '추가';
+      document.getElementById('mCancel').style.display = 'none';
+    }
+
+    function toggleDone(id) {
+      var m = memos.find(function (x) { return x.id === id });
+      if (m && m.type !== 'memo') m.done = !m.done;
+      save();
+      render();
+    }
+
+    function toggleHidden(id) {
+      var m = memos.find(function (x) { return x.id === id });
+      if (m) m.hidden = !m.hidden;
+      save();
+      render();
+    }
+
+    function delMemo(id) {
+      if (!confirm('삭제하시겠습니까?')) return;
+      memos = memos.filter(function (x) { return x.id !== id });
+      save();
+      render();
+    }
+
+    // --- 렌더링 ---
+    function getMonths() {
+      var s = {};
+      memos.forEach(function (m) { s[m.date.slice(0, 7)] = 1 });
+      return Object.keys(s).sort().reverse();
+    }
+
+    function updateFilter() {
+      var sel = document.getElementById('filterMonth');
+      var v = sel.value;
+      sel.innerHTML = '<option value="">전체</option>';
+
+      getMonths().forEach(function (m) {
+        var o = document.createElement('option');
+        o.value = m;
+        o.textContent = m;
+        sel.appendChild(o);
+      });
+
+      sel.value = v;
+    }
+
+    function setThisMonth() {
+      var ym = localDate().slice(0, 7);
+      document.getElementById('filterMonth').value = ym;
+      render();
+    }
+
+    function render() {
+      updateFilter();
+
+      var f = document.getElementById('filterMonth').value;
+      var hide = document.getElementById('hideDone').checked;
+      var showHidden = document.getElementById('showHidden').checked;
+
+      var filtered = memos.filter(function (m) {
+        if (f && m.date.slice(0, 7) !== f) return false;
+        if (!showHidden && m.hidden) return false;
+        return true;
+      });
+
+      var todoList = filtered.filter(function (m) {
+        var tp = m.type || 'todo';
+        if (tp !== 'todo') return false;
+        if (hide && m.done) return false;
+        return true;
+      });
+
+      var memoList = filtered.filter(function (m) { return m.type === 'memo' });
+
+      var dateSorter = function (a, b) {
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id;
+      };
+      todoList.sort(dateSorter);
+      memoList.sort(dateSorter);
+
+      // --- 할일 테이블 ---
+      var tb = document.getElementById('tb');
+      tb.innerHTML = '';
+
+      var totalTodo = filtered.filter(function (m) { return (m.type || 'todo') === 'todo' });
+      var doneN = totalTodo.filter(function (m) { return m.done }).length;
+      document.getElementById('cnt').textContent = totalTodo.length
+        ? '할일 ' + totalTodo.length + '건 (완료 ' + doneN + '건, 미완료 ' + (totalTodo.length - doneN) + '건)'
+        : '';
+
+      if (!todoList.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">할일이 없습니다.</td></tr>';
+      } else {
+        todoList.forEach(function (m) {
+          var tr = document.createElement('tr');
+          var cls = '';
+          if (m.done) cls = 'row-done';
+          if (m.hidden) cls += (cls ? ' ' : '') + 'row-hidden';
+          tr.className = cls;
+
+          tr.innerHTML =
+            '<td class="center">' + m.id + '</td>' +
+            '<td>' + m.date + '</td>' +
+            '<td class="' + (m.done ? 'done-text' : '') + '" style="white-space:pre-wrap">' + esc(m.text) + '</td>' +
+            '<td class="center">' +
+              '<input type="checkbox" class="chk" ' + (m.done ? 'checked' : '') +
+              ' onchange="toggleDone(' + m.id + ')">' +
+            '</td>' +
+            '<td class="center">' +
+              '<div class="act">' +
+                '<button class="edit-btn" title="수정" onclick="startEdit(' + m.id + ')">✏️</button>' +
+                '<button class="del-btn" title="삭제" onclick="delMemo(' + m.id + ')">🗑️</button>' +
+              '</div>' +
+            '</td>';
+
+          tb.appendChild(tr);
+        });
+      }
+
+      // --- 메모 테이블 ---
+      var memoTb = document.getElementById('memoTb');
+      var memoTable = document.getElementById('memoTable');
+      var memoTitle = document.getElementById('memoTitle');
+      memoTb.innerHTML = '';
+
+      if (!memoList.length) {
+        memoTable.style.display = 'none';
+        memoTitle.style.display = 'none';
+        document.getElementById('memoCnt').textContent = '';
+      } else {
+        memoTable.style.display = '';
+        memoTitle.style.display = '';
+        document.getElementById('memoCnt').textContent = '메모 ' + memoList.length + '건';
+
+        memoList.forEach(function (m) {
+          var tr = document.createElement('tr');
+          tr.className = 'row-memo' + (m.hidden ? ' row-hidden' : '');
+
+          tr.innerHTML =
+            '<td class="center">' + m.id + '</td>' +
+            '<td>' + m.date + '</td>' +
+            '<td style="white-space:pre-wrap">' + esc(m.text) + '</td>' +
+            '<td class="center">' +
+              '<input type="checkbox" class="chk" ' + (m.hidden ? 'checked' : '') +
+              ' onchange="toggleHidden(' + m.id + ')">' +
+            '</td>' +
+            '<td class="center">' +
+              '<div class="act">' +
+                '<button class="edit-btn" title="수정" onclick="startEdit(' + m.id + ')">✏️</button>' +
+                '<button class="del-btn" title="삭제" onclick="delMemo(' + m.id + ')">🗑️</button>' +
+              '</div>' +
+            '</td>';
+
+          memoTb.appendChild(tr);
+        });
+      }
+    }
+
+    function esc(s) {
+      var d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    document.getElementById('mText').onkeydown = function (e) {
+      if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        submitMemo();
+      }
+    };
+
+    document.getElementById('filterMonth').onchange = render;
+    document.getElementById('hideDone').checked = true;
+    updateFilter();
+    document.getElementById('filterMonth').value = localDate().slice(0, 7);
+    render();
+  </script>
+</body>
+
+</html>
